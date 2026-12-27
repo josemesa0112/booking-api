@@ -1,9 +1,11 @@
 package io.github.josemesa0112.booking;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class ReservationBook {
 
@@ -23,11 +25,28 @@ public class ReservationBook {
     }
 
     public boolean isAvailable(String spaceName, TimeSlot slot) {
-        for (Reservation existing : findBySpace(spaceName)) {
-            if (existing.slot().overlaps(slot)) {
-                return false;
-            }
-        }
-        return true;    
+        return findBySpace(spaceName).stream()
+            .noneMatch(existing -> existing.slot().overlaps(slot));
+        
+    }
+
+    public List<String> findUsers(String spaceName) {
+        return findBySpace(spaceName).stream()
+            .map(Reservation :: userName)
+            .distinct()
+            .sorted()
+            .toList();
+    }
+
+   public List<Reservation> findByUser(String spaceName, String userName) {
+        return findBySpace(spaceName).stream()
+                .filter(reservation -> reservation.userName().equals(userName))
+                .toList();
+    }
+
+    public Optional<Reservation> findAt(String spaceName, LocalDateTime moment) {
+        return findBySpace(spaceName).stream()
+            .filter(reservation -> reservation.slot().contains(moment))
+            .findFirst();
     }
 }
