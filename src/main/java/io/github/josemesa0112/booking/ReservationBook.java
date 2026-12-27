@@ -12,7 +12,6 @@ public class ReservationBook {
     private final Map<String, List<Reservation>> bySpace = new HashMap<>();
 
     public List<Reservation> findBySpace(String spaceName) {
-        // las reservas de ese espacio, o una lista vacía si no hay
         return List.copyOf(bySpace.getOrDefault(spaceName, List.of()));
     }
 
