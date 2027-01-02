@@ -10,17 +10,23 @@ import java.util.Optional;
 public class ReservationBook {
 
     private final Map<String, List<Reservation>> bySpace = new HashMap<>();
+    private final Object lock = new Object();
 
     public List<Reservation> findBySpace(String spaceName) {
-        return List.copyOf(bySpace.getOrDefault(spaceName, List.of()));
+        synchronized (lock) {
+            return List.copyOf(bySpace.getOrDefault(spaceName, List.of()));
+        }
     }
 
     public void add(Reservation reservation) {
-        if (!isAvailable(reservation.spaceName(), reservation.slot())) {
-            throw new IllegalStateException("space already booked for that time");
+        synchronized (lock) {
+            if (!isAvailable(reservation.spaceName(), reservation.slot())) {
+                throw new IllegalStateException("space already booked for that time");
+            }
+            bySpace.computeIfAbsent(reservation.spaceName(), k -> new ArrayList<>())
+                .add(reservation);
         }
-        bySpace.computeIfAbsent(reservation.spaceName(), k -> new ArrayList<>())
-            .add(reservation);
+        
     }
 
     public boolean isAvailable(String spaceName, TimeSlot slot) {
